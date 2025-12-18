@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Student Attendance System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif
+        }
+
+        body {
+            background: #efe9f7;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 260px;
+            background: #fff;
+            padding: 25px;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, .08);
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 600;
+            color: #7b3fe4;
+            margin-bottom: 30px;
+        }
+
+        .menu li {
+            list-style: none;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .menu li.active {
+            background: #f3edff;
+            color: #7b3fe4;
+        }
+
+        /* MAIN */
+        .main {
+            flex: 1;
+            padding: 25px;
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        /* CARD */
+        .card {
+            background: #fff;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .08);
+        }
+
+        /* TABLE */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 14px;
+            text-align: left;
+        }
+
+        th {
+            color: #777;
+        }
+
+        tr {
+            border-bottom: 1px solid #eee;
+        }
+
+        .status {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .present {
+            background: #e1f9ec;
+            color: #1fa463
+        }
+
+        .absent {
+            background: #ffe4e4;
+            color: #d93030
+        }
+
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+
+        .btn-present {
+            background: #28a745;
+            color: #fff
+        }
+
+        .btn-absent {
+            background: #dc3545;
+            color: #fff
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="logo">IA Academy</div>
+        <ul class="menu">
+            <li class="active">Attendance</li>
+            <li>Students</li>
+            <li>Teachers</li>
+        </ul>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+
+        <div class="header">
+            <h2>Student Attendance</h2>
+            <p id="today"></p>
+        </div>
+
+        <div class="card">
+            <table id="table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Roll</th>
+                        <th>Class</th>
+                        <th>Status</th>
+                        <th>Mark Attendance</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        const today = new Date().toLocaleDateString();
+        document.getElementById("today").innerText = "Date: " + today;
+
+        /* STUDENT DATA */
+        const students = [
+            { id: 1, name: "Jessica Rose", roll: "#10", class: "02" },
+            { id: 2, name: "Jacob Jones", roll: "#15", class: "04" },
+            { id: 3, name: "Jenny Wilson", roll: "#04", class: "01" },
+            { id: 4, name: "Guy Hawkins", roll: "#03", class: "02" }
+        ];
+
+        /* LOAD SAVED ATTENDANCE */
+        let attendance = JSON.parse(localStorage.getItem("attendance")) || {};
+
+        /* RENDER TABLE */
+        function render() {
+            const tbody = document.querySelector("tbody");
+            tbody.innerHTML = "";
+
+            students.forEach(s => {
+                const status = attendance[s.id] || "Not Marked";
+
+                tbody.innerHTML += `
+      <tr>
+        <td>${s.name}</td>
+        <td>${s.roll}</td>
+        <td>${s.class}</td>
+        <td>
+          ${status === "Present"
+                        ? `<span class="status present">Present</span>`
+                        : status === "Absent"
+                            ? `<span class="status absent">Absent</span>`
+                            : `<span class="status">Not Marked</span>`}
+        </td>
+        <td>
+          <button class="btn btn-present" onclick="mark(${s.id},'Present')">Present</button>
+          <button class="btn btn-absent" onclick="mark(${s.id},'Absent')">Absent</button>
+        </td>
+      </tr>
+    `;
+            });
+        }
+
+        /* MARK ATTENDANCE */
+        function mark(id, status) {
+            attendance[id] = status;
+            localStorage.setItem("attendance", JSON.stringify(attendance));
+            render();
+        }
+
+        render();
+    </script>
+
+</body>
+
+</html>
